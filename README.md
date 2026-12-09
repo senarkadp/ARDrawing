@@ -80,7 +80,7 @@ This works the same way as the WebSkin project. `.github/workflows/eas-update.ym
    npx eas-cli update:configure
    ```
 2. Commit and push the updated `app.json`.
-3. On GitHub, go to **repo Settings → Secrets and variables → Actions → New repository secret**, name it `EXPO_API_KEY_ARKADEEP` and paste an access token from [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens). You can use the same token as WebSkin.
+3. On GitHub, go to **repo Settings → Secrets and variables → Actions → New repository secret**, name it `EXPO_API_APP_KEY` and paste an access token from [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens).
 4. Push to `main`, or run **Actions → Publish EAS Update → Run workflow**.
 
 ### Opening it on your phone

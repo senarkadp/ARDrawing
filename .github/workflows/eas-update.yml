@@ -5,7 +5,7 @@
 # One-time setup (see README "Use it without your laptop"):
 #   1. Run `npx eas-cli init` and `npx eas-cli update:configure` in the repo root and commit app.json.
 #   2. Create a token at https://expo.dev/settings/access-tokens
-#   3. Add it to GitHub: repo Settings > Secrets and variables > Actions > New secret named EXPO_API_KEY_ARKADEEP.
+#   3. Add it to GitHub: repo Settings > Secrets and variables > Actions > New secret named EXPO_API_APP_KEY.
 
 name: Publish EAS Update
 
@@ -29,10 +29,10 @@ jobs:
 
       - name: Check for Expo token secret
         env:
-          EXPO_API_KEY_ARKADEEP: ${{ secrets.EXPO_API_KEY_ARKADEEP }}
+          EXPO_API_APP_KEY: ${{ secrets.EXPO_API_APP_KEY }}
         run: |
-          if [ -z "$EXPO_API_KEY_ARKADEEP" ]; then
-            echo "::error::Missing EXPO_API_KEY_ARKADEEP secret. Add it under repo Settings > Secrets and variables > Actions."
+          if [ -z "$EXPO_API_APP_KEY" ]; then
+            echo "::error::Missing EXPO_API_APP_KEY secret. Add it under repo Settings > Secrets and variables > Actions."
             exit 1
           fi
 
@@ -46,7 +46,7 @@ jobs:
         uses: expo/expo-github-action@v8
         with:
           eas-version: latest
-          token: ${{ secrets.EXPO_API_KEY_ARKADEEP }}
+          token: ${{ secrets.EXPO_API_APP_KEY }}
 
       - name: Install dependencies
         run: npm ci

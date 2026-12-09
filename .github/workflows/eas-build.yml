@@ -5,7 +5,7 @@
 # When it finishes, the run summary links to the build page on expo.dev:
 # open that link on your iPhone and tap Install.
 #
-# Needs the same EXPO_API_KEY_ARKADEEP secret as eas-update.yml, a paid Apple
+# Needs the same EXPO_API_APP_KEY secret as eas-update.yml, a paid Apple
 # Developer account, and ONE interactive build from your computer first
 # (`npx eas-cli build --profile development --platform ios`) so EAS can store
 # your Apple signing credentials and register your iPhone.
@@ -30,10 +30,10 @@ jobs:
 
       - name: Check for Expo token secret
         env:
-          EXPO_API_KEY_ARKADEEP: ${{ secrets.EXPO_API_KEY_ARKADEEP }}
+          EXPO_API_APP_KEY: ${{ secrets.EXPO_API_APP_KEY }}
         run: |
-          if [ -z "$EXPO_API_KEY_ARKADEEP" ]; then
-            echo "::error::Missing EXPO_API_KEY_ARKADEEP secret. Add it under repo Settings > Secrets and variables > Actions."
+          if [ -z "$EXPO_API_APP_KEY" ]; then
+            echo "::error::Missing EXPO_API_APP_KEY secret. Add it under repo Settings > Secrets and variables > Actions."
             exit 1
           fi
 
@@ -47,7 +47,7 @@ jobs:
         uses: expo/expo-github-action@v8
         with:
           eas-version: latest
-          token: ${{ secrets.EXPO_API_KEY_ARKADEEP }}
+          token: ${{ secrets.EXPO_API_APP_KEY }}
 
       - name: Install dependencies
         run: npm ci
