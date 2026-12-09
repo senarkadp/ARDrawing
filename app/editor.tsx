@@ -41,7 +41,7 @@ const PRESETS: { label: string; patch: Partial<ImageAdjustments> }[] = [
 ];
 
 export default function EditorScreen() {
-  const { projectId } = useLocalSearchParams<{ projectId: string }>();
+  const { projectId, from } = useLocalSearchParams<{ projectId: string; from?: string }>();
   const insets = useSafeAreaInsets();
   const ed = useImageEditor(projectId);
   const [tool, setTool] = useState<Tool>('filters');
@@ -60,7 +60,11 @@ export default function EditorScreen() {
   const startTracing = async () => {
     try {
       const saved = await ed.finish();
-      if (saved) router.push({ pathname: '/ar-drawing', params: { projectId: saved.id } });
+      if (!saved) return;
+      // Opened from the drawing screen: go back to it instead of stacking a
+      // second drawing screen (and a second camera) on top.
+      if (from === 'drawing' && router.canGoBack()) router.back();
+      else router.push({ pathname: '/ar-drawing', params: { projectId: saved.id } });
     } catch (e) {
       Alert.alert('Could not prepare image', e instanceof Error ? e.message : String(e));
     }

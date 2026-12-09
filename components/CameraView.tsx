@@ -1,6 +1,6 @@
 import { CameraView as ExpoCameraView } from 'expo-camera';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { openAppSettings } from '@/modules/camera';
 import type { useCamera } from '@/hooks/useCamera';
@@ -37,15 +37,39 @@ export function CameraView({ camera }: Props) {
     );
   }
 
+  if (!camera.active) {
+    // Screen not focused or app in background: release the camera.
+    return <View style={styles.fill} />;
+  }
+
   return (
-    <ExpoCameraView
-      ref={camera.ref}
-      style={styles.fill}
-      facing="back"
-      enableTorch={camera.torch}
-      animateShutter={false}
-      onCameraReady={camera.onCameraReady}
-    />
+    <View style={styles.fill}>
+      <ExpoCameraView
+        key={camera.mountKey}
+        ref={camera.ref}
+        style={styles.fill}
+        facing="back"
+        active
+        enableTorch={camera.ready && camera.torch}
+        animateShutter={false}
+        onCameraReady={camera.onCameraReady}
+        onMountError={camera.onMountError}
+      />
+      {!camera.ready ? (
+        <View style={[styles.fill, styles.center, { backgroundColor: 'transparent' }]} pointerEvents="box-none">
+          {camera.failed ? (
+            <>
+              <Text style={styles.body}>The camera didn't start.</Text>
+              <Pressable style={styles.button} onPress={camera.restart}>
+                <Text style={styles.buttonText}>Restart camera</Text>
+              </Pressable>
+            </>
+          ) : (
+            <ActivityIndicator color={colors.accent} />
+          )}
+        </View>
+      ) : null}
+    </View>
   );
 }
 

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -82,6 +82,22 @@ export default function ARDrawingScreen() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+
+  // Coming back from the editor: pick up the newly exported tracing image
+  // (position, opacity and other session settings are kept).
+  const firstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      if (!projectId) return;
+      getProject(projectId).then((p) => {
+        if (p) setProject(p);
+      });
+    }, [projectId]),
+  );
 
   // ---------- Keep the screen awake while drawing ----------
   useEffect(() => {
@@ -344,7 +360,7 @@ export default function ARDrawingScreen() {
           onScreenshot={screenshot}
           onHideUI={() => setUiHidden(true)}
           onBack={() => router.back()}
-          onEdit={() => router.push({ pathname: '/editor', params: { projectId: project.id } })}
+          onEdit={() => router.push({ pathname: '/editor', params: { projectId: project.id, from: 'drawing' } })}
           bottomExtra={anchoredExtra}
           statusText={statusText}
           busy={busy}
