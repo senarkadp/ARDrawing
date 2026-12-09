@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "TraceAR",
+    "slug": "trace-ar",
+    "scheme": "tracear",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0B0F",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B0B0F"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tracear.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "TraceAR uses the camera to show your reference image over the paper you are drawing on.",
+        "NSPhotoLibraryUsageDescription": "TraceAR needs access to your photos so you can choose an image to trace.",
+        "NSPhotoLibraryAddUsageDescription": "TraceAR saves screenshots of your tracing view to your photo library.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.tracear.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0B0F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-updates",
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "TraceAR uses the camera to show your reference image over the paper you are drawing on.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TraceAR needs access to your photos so you can choose an image to trace.",
+          "cameraPermission": "TraceAR uses the camera so you can photograph something to trace."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "TraceAR saves screenshots of your tracing view to your photo library.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      "./plugins/withARKit"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "owner": "strawhat98",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    }
+  }
+}

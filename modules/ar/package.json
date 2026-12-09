@@ -1,0 +1,7 @@
+{
+  "name": "trace-ar-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Expo module: ARKit plane detection + world-anchored image overlay for TraceAR",
+  "main": "index.ts"
+}

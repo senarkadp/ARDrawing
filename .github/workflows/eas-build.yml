@@ -1,0 +1,70 @@
+# Builds an installable TraceAR app in Expo's cloud (EAS Build), by hand.
+# Use this for the full ARKit "Anchored AR" mode, which Expo Go cannot run.
+#
+# Run it from the GitHub "Actions" tab > "Build iOS app (EAS Build)" > Run workflow.
+# When it finishes, the run summary links to the build page on expo.dev:
+# open that link on your iPhone and tap Install.
+#
+# Needs the same EXPO_API_KEY_ARKADEEP secret as eas-update.yml, a paid Apple
+# Developer account, and ONE interactive build from your computer first
+# (`npx eas-cli build --profile development --platform ios`) so EAS can store
+# your Apple signing credentials and register your iPhone.
+
+name: Build iOS app (EAS Build)
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Build profile"
+        type: choice
+        options: [development, preview, production]
+        default: development
+
+jobs:
+  build:
+    name: EAS Build (${{ inputs.profile }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check for Expo token secret
+        env:
+          EXPO_API_KEY_ARKADEEP: ${{ secrets.EXPO_API_KEY_ARKADEEP }}
+        run: |
+          if [ -z "$EXPO_API_KEY_ARKADEEP" ]; then
+            echo "::error::Missing EXPO_API_KEY_ARKADEEP secret. Add it under repo Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Set up EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_API_KEY_ARKADEEP }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check and test
+        run: |
+          npm run typecheck
+          npm test -- --ci
+
+      - name: Start build
+        id: build
+        run: |
+          eas build --platform ios --profile "${{ inputs.profile }}" --non-interactive --no-wait --json > build.json
+          cat build.json
+          echo "url=https://expo.dev/accounts/strawhat98/projects/trace-ar/builds/$(node -p "require('./build.json')[0].id")" >> "$GITHUB_OUTPUT"
+
+      - name: Add link to run summary
+        run: |
+          echo "### iOS build started (${{ inputs.profile }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "Follow it and install it from your iPhone: ${{ steps.build.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
